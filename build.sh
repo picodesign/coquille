@@ -9,6 +9,11 @@ APP="$TMP/Coquille.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 [ -f icon/Coquille.icns ] || ./make-icon.sh
 cp icon/Coquille.icns "$APP/Contents/Resources/Coquille.icns"
+# Icône Liquid Glass pour macOS 26 : sans le document Icon Composer compilé (Assets.car + CFBundleIconName),
+# le système enferme le .icns aplati dans un carré gris. Le .icns reste pour macOS 14 et 15.
+xcrun actool icon/Coquille.icon --compile "$APP/Contents/Resources" --app-icon Coquille \
+  --platform macosx --target-device mac --minimum-deployment-target 14.0 \
+  --output-partial-info-plist "$TMP/icone.plist" >/dev/null
 # Rubik, la police du logotype (licence OFL, texte de licence joint)
 cp fonts/Rubik.ttf fonts/OFL-Rubik.txt "$APP/Contents/Resources/"
 
@@ -23,6 +28,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleIdentifier</key><string>local.coquille</string>
   <key>CFBundleExecutable</key><string>Coquille</string>
   <key>CFBundleIconFile</key><string>Coquille</string>
+  <key>CFBundleIconName</key><string>Coquille</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>1.1</string>
   <key>CFBundleVersion</key><string>2</string>

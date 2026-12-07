@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// Secteur qui s’ouvre de gauche à droite autour du point de convergence des rayons : la coquille se déploie.
+/// Secteur qui s’ouvre de gauche à droite autour d’un point posé juste sous le socle :
+/// un seul demi-tour remplit toute la coquille, socle compris.
 struct Fan: Shape {
     var open: Double
     var animatableData: Double { get { open } set { open = newValue } }
     func path(in r: CGRect) -> Path {
-        let o = CGPoint(x: r.midX, y: r.minY + r.height * 0.884)
+        let o = CGPoint(x: r.midX, y: r.maxY + r.height * 0.02)
         var p = Path()
-        p.addRect(CGRect(x: r.minX, y: o.y, width: r.width, height: r.maxY - o.y))   // le socle reste visible
         p.move(to: o)
-        p.addArc(center: o, radius: r.width, startAngle: .degrees(180), endAngle: .degrees(180 + 180 * open), clockwise: false)
+        p.addArc(center: o, radius: r.width * 1.5, startAngle: .degrees(180), endAngle: .degrees(180 + 180 * open), clockwise: false)
         p.closeSubpath()
         return p
     }
