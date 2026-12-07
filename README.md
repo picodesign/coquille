@@ -114,6 +114,10 @@ Ces commandes rendent chaque état de l'app en PNG, en clair et en sombre. `--de
 
 Voir `CONTRIBUTING.md`. Les textes de l'interface suivent `docs/regles-ecriture.md`.
 
+## Crédits
+
+Développement : Pico Design. Conception graphique : Luporosso.
+
 ## Licence
 
 Le code est publié sous licence GPL version 3, voir `LICENSE`. Toute version modifiée et redistribuée doit publier son code sous la même licence.
@@ -122,4 +126,4 @@ Le nom Coquille, son emblème et son icône ne sont pas couverts par cette licen
 
 La police Rubik est distribuée sous licence SIL Open Font License, voir `fonts/OFL-Rubik.txt`.
 
-© 2026 picodesign
+© 2026 Pico Design (développement), Luporosso (conception graphique)
