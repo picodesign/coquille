@@ -172,14 +172,14 @@ struct PanelView: View {
     func hint(_ key: String, _ label: String) -> some View {
         HStack(spacing: 6) {
             Keys(label: key, size: 18)
-            Text(label).font(.footnote).foregroundStyle(.secondary)
+            Text(label).font(.footnote).foregroundStyle(.secondary).lineLimit(1).fixedSize()
         }
     }
 
     func primary(_ label: String, _ key: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Text(label)
+                Text(label).lineLimit(1).truncationMode(.tail)      // un nom d’app long s’abrège, le pied reste sur une ligne
                 Keys(label: key, size: 18, tone: .action)
             }
         }
