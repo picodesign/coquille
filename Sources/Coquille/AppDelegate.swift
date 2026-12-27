@@ -61,11 +61,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let m = NSMenu()
         triggerItem = m.addItem(withTitle: "", action: #selector(trigger), keyEquivalent: "")
         m.addItem(.separator())
-        m.addItem(withTitle: "Comment ça marche", action: #selector(openWelcome), keyEquivalent: "")
-        m.addItem(withTitle: "Réglages…", action: #selector(openSettings), keyEquivalent: ",")
-        loginItem = m.addItem(withTitle: "Lancer au démarrage", action: #selector(toggleLogin), keyEquivalent: "")
+        m.addItem(withTitle: L("Comment ça marche"), action: #selector(openWelcome), keyEquivalent: "")
+        m.addItem(withTitle: L("Réglages…"), action: #selector(openSettings), keyEquivalent: ",")
+        loginItem = m.addItem(withTitle: L("Lancer au démarrage"), action: #selector(toggleLogin), keyEquivalent: "")
         m.addItem(.separator())
-        m.addItem(withTitle: "Quitter", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        m.addItem(withTitle: L("Quitter"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         for i in m.items where i.action != #selector(NSApplication.terminate(_:)) { i.target = self }
         m.delegate = self
         status.menu = m
@@ -82,7 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
 
     func refreshMenu() {
-        triggerItem.title = "Corriger la sélection  (\(Shortcuts.shared[.global].label))"
+        triggerItem.title = L("Corriger la sélection") + "  (\(Shortcuts.shared[.global].label))"
     }
 
     // Accueil / réglages
@@ -109,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     @objc func openSettings() {
         if settingsWindow == nil {
             let w = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
-            w.title = "Réglages de Coquille"
+            w.title = L("Réglages de Coquille")
             w.isReleasedWhenClosed = false
             let host = NSHostingView(rootView: SettingsView())
             w.contentView = host
@@ -163,22 +163,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             if f.contains(.shift) { mods |= shiftKey; sym += "⇧" }
             if f.contains(.command) { mods |= cmdKey; sym += "⌘" }
             guard mods & (controlKey | optionKey | cmdKey) != 0 else {
-                sc.error = "Le raccourci global doit contenir ⌃, ⌥ ou ⌘ (ex. ⌃⌥C)."
+                sc.error = L("Le raccourci global doit contenir ⌃, ⌥ ou ⌘ (ex. ⌃⌥C)")
                 NSSound.beep(); return
             }
             sc.set(.global, Key(code: code, mods: mods, label: sym + keyName(e)))
         } else {
             guard f.intersection([.command, .control, .option]).isEmpty else {
-                sc.error = "Dans la fenêtre, choisis une touche seule (sans ⌃, ⌥ ni ⌘)."
+                sc.error = L("Dans la fenêtre, choisis une touche seule (sans ⌃, ⌥ ni ⌘)")
                 NSSound.beep(); return
             }
             if code == 36 || code == 76 {
-                sc.error = "↩ est déjà réservée à l’insertion."
+                sc.error = L("↩ est déjà réservée à l’insertion")
                 NSSound.beep(); return
             }
             let others: [Slot] = [.insert, .copy, .mode, .compare, .regenerate].filter { $0 != slot }
             if let clash = others.first(where: { sc[$0].code == code }) {
-                sc.error = "Cette touche sert déjà à « \(clash.title) »."
+                sc.error = L("Cette touche sert déjà à « %@ »", clash.title)
                 NSSound.beep(); return
             }
             sc.set(slot, Key(code: code, label: keyName(e)))
@@ -206,7 +206,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let id = EventHotKeyID(signature: OSType(0x5445_4143), id: 1)
         let err = RegisterEventHotKey(UInt32(k.code), UInt32(k.mods), id, GetApplicationEventTarget(), 0, &hotKeyRef)
         if err != noErr {
-            Shortcuts.shared.error = "Le raccourci \(k.label) est déjà pris par une autre app : choisis-en un autre."
+            Shortcuts.shared.error = L("Le raccourci %@ est déjà pris par une autre app. Choisis-en un autre", k.label)
             NSLog("Coquille: raccourci indisponible (\(err))")
         }
     }
@@ -309,7 +309,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             while !Task.isCancelled, panel.isVisible, case .needsAccess = session.phase {
                 if AXIsProcessTrusted() {
                     withAnimation(Motion.reveal) {
-                        session.phase = .notice("Sélectionne ton texte, puis rappelle Coquille")
+                        session.phase = .notice(L("Sélectionne ton texte, puis rappelle Coquille"))
                     }
                     panel.orderFrontRegardless()
                     return

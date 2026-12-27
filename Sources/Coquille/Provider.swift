@@ -64,12 +64,12 @@ enum Provider: String, CaseIterable, Identifiable {
     /// Ce qui a échoué, puis quoi faire.
     func explain(_ status: Int, model: String = "") -> String {
         switch status {
-        case 401, 403: return "\(short) refuse cette clé. Vérifie qu’elle est entière et toujours active"
-        case 402: return "Le compte \(short) n’a plus de crédit. Recharge-le sur le site de \(short)"
-        case 404: return model.isEmpty ? "\(short) ne répond pas à cette adresse" : "Le modèle « \(model) » n’existe plus chez \(short). Choisis-en un autre dans les réglages de Coquille"
-        case 429: return "Limite d’usage ou crédit épuisé chez \(short). Réessaie dans un instant, ou vérifie ton compte"
-        case 500...599: return "\(short) est indisponible pour l’instant. Réessaie dans un instant"
-        default: return "\(short) a refusé la demande (code \(status))"
+        case 401, 403: return L("%@ refuse cette clé. Vérifie qu’elle est entière et toujours active", short)
+        case 402: return L("Le compte %@ n’a plus de crédit. Recharge-le sur le site du fournisseur", short)
+        case 404: return model.isEmpty ? L("%@ ne répond pas à cette adresse", short) : L("Le modèle « %@ » n’existe plus chez %@. Choisis-en un autre dans les réglages de Coquille", model, short)
+        case 429: return L("Limite d’usage ou crédit épuisé chez %@. Réessaie dans un instant, ou vérifie ton compte", short)
+        case 500...599: return L("%@ est indisponible pour l’instant. Réessaie dans un instant", short)
+        default: return L("%@ a refusé la demande (code %ld)", short, status)
         }
     }
 }

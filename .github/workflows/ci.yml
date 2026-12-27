@@ -22,3 +22,14 @@ jobs:
       - run: swift test
       # Compile et assemble l'app complète, icône et ressources comprises
       - run: ./build.sh
+      # Une langue plus longue que le français peut déborder : les planches le montrent
+      - name: Planches dans chaque langue
+        run: |
+          for l in fr en es de it pt-BR; do
+            /Applications/Coquille.app/Contents/MacOS/Coquille --snapshot "planches/$l" -AppleLanguages "($l)"
+            /Applications/Coquille.app/Contents/MacOS/Coquille --snapshot "planches/$l" --accueil -AppleLanguages "($l)"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: planches
+          path: planches

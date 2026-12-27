@@ -14,12 +14,12 @@ enum Slot: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .global: return "Raccourci global"
-        case .insert: return "Insérer la correction"
-        case .copy: return "Copier"
-        case .mode: return "Changer de mode"
-        case .compare: return "Comparer avant et après"
-        case .regenerate: return "Refaire"
+        case .global: return L("Raccourci global")
+        case .insert: return L("Insérer la correction")
+        case .copy: return L("Copier")
+        case .mode: return L("Changer de mode")
+        case .compare: return L("Comparer avant et après")
+        case .regenerate: return L("Refaire")
         }
     }
     var fallback: Key {
@@ -66,7 +66,7 @@ final class Shortcuts: ObservableObject {
 
 func keyName(_ e: NSEvent) -> String {
     let special: [UInt16: String] = [
-        36: "↩", 76: "↩", 48: "⇥", 49: "Espace", 51: "⌫", 53: "Esc",
+        36: "↩", 76: "↩", 48: "⇥", 49: L("Espace"), 51: "⌫", 53: "Esc",
         123: "←", 124: "→", 125: "↓", 126: "↑",
         122: "F1", 120: "F2", 99: "F3", 118: "F4", 96: "F5", 97: "F6",
         98: "F7", 100: "F8", 101: "F9", 109: "F10", 103: "F11", 111: "F12"]

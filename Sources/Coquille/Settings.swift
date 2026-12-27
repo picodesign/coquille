@@ -33,63 +33,63 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Appeler Coquille") {
-                shortcut(.global, "Depuis n’importe quelle app, avec ⌃, ⌥ ou ⌘")
-                Toggle(isOn: $m.login) { label("Lancer au démarrage du Mac", "Coquille attend dans la barre des menus") }
+            Section(L("Appeler Coquille")) {
+                shortcut(.global, L("Depuis n’importe quelle app, avec ⌃, ⌥ ou ⌘"))
+                Toggle(isOn: $m.login) { label(L("Lancer au démarrage du Mac"), L("Coquille attend dans la barre des menus")) }
                     .onChange(of: m.login) { _, on in
                         guard m.live, on != LoginItem.enabled else { return }
                         m.login = LoginItem.set(on)
                     }
             }
             Section {
-                shortcut(.insert, "Remplace la sélection par le texte corrigé", also: "↩")
-                shortcut(.copy, "Garde le texte corrigé dans le presse-papiers")
-                shortcut(.mode, "Passe de Corriger à Reformuler et relance la relecture")
-                shortcut(.compare, "Montre les fautes barrées à côté des corrections")
-                shortcut(.regenerate, "Demande une nouvelle proposition")
-                LabeledContent { Keys(label: "Esc", size: 22).opacity(0.55) } label: { label("Fermer", "Ferme la fenêtre sans toucher au texte") }
+                shortcut(.insert, L("Remplace la sélection par le texte corrigé"), also: "↩")
+                shortcut(.copy, L("Garde le texte corrigé dans le presse-papiers"))
+                shortcut(.mode, L("Passe de Corriger à Reformuler et relance la relecture"))
+                shortcut(.compare, L("Montre les fautes barrées à côté des corrections"))
+                shortcut(.regenerate, L("Demande une nouvelle proposition"))
+                LabeledContent { Keys(label: "Esc", size: 22).opacity(0.55) } label: { label(L("Fermer"), L("Ferme la fenêtre sans toucher au texte")) }
             } header: {
-                Text("Dans la fenêtre de correction")
+                Text(L("Dans la fenêtre de correction"))
             } footer: {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(sc.error ?? (sc.recording == nil ? "Clique sur une touche pour la changer" : "Appuie sur la nouvelle touche, Esc annule"))
+                    Text(sc.error ?? (sc.recording == nil ? L("Clique sur une touche pour la changer") : L("Appuie sur la nouvelle touche, Esc annule")))
                         .font(.footnote).foregroundStyle(sc.error == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Brand.red))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Button("Rétablir les raccourcis") { AppDelegate.shared.resetShortcuts() }.controlSize(.small)
+                    Button(L("Rétablir les raccourcis")) { AppDelegate.shared.resetShortcuts() }.controlSize(.small)
                 }
             }
             Section {
-                Picker("Moteur", selection: $e.kind) {
-                    Text("Abonnement Claude").tag(Engine.Kind.subscription)
-                    Text("Clé d’un fournisseur").tag(Engine.Kind.key)
+                Picker(L("Moteur"), selection: $e.kind) {
+                    Text(L("Abonnement Claude")).tag(Engine.Kind.subscription)
+                    Text(L("Clé d’un fournisseur")).tag(Engine.Kind.key)
                 }
                 .pickerStyle(.segmented).labelsHidden()
                 if e.kind == .subscription {
                     LabeledContent {
-                        if m.cliFound { ok("Détecté") }
-                        else { Button("Installer…") { NSWorkspace.shared.open(URL(string: "https://claude.com/claude-code")!) } }
+                        if m.cliFound { ok(L("Détecté")) }
+                        else { Button(L("Installer…")) { NSWorkspace.shared.open(URL(string: "https://claude.com/claude-code")!) } }
                     } label: {
-                        label("Claude Code", m.cliFound ? "Coquille passe par l’abonnement Claude, sans clé"
-                                                         : "Introuvable. Installe-le, lance « claude » dans un terminal et connecte-toi")
+                        label("Claude Code", m.cliFound ? L("Coquille passe par l’abonnement Claude, sans clé")
+                                                         : L("Introuvable. Installe-le, lance « claude » dans un terminal et connecte-toi"))
                     }
                 } else {
                     KeyRows()
                 }
             } header: {
-                Text("IA qui relit")
+                Text(L("IA qui relit"))
             } footer: {
                 if e.kind == .key {
-                    Text("La clé reste dans le trousseau de ce Mac. Les textes partent chez le fournisseur choisi, Coquille n’en garde aucun")
+                    Text(L("La clé reste dans le trousseau de ce Mac. Les textes partent chez le fournisseur choisi, Coquille n’en garde aucun"))
                         .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            Section("Autorisation") {
+            Section(L("Autorisation")) {
                 LabeledContent {
-                    if m.trusted { ok("Autorisé") }
-                    else { Button("Ouvrir Réglages Système") { AppDelegate.shared.openAccessibilitySettings() } }
+                    if m.trusted { ok(L("Autorisé")) }
+                    else { Button(L("Ouvrir Réglages Système")) { AppDelegate.shared.openAccessibilitySettings() } }
                 } label: {
-                    label("Accessibilité", "Sert à copier la sélection et à coller la correction")
+                    label(L("Accessibilité"), L("Sert à copier la sélection et à coller la correction"))
                 }
             }
         }
@@ -122,12 +122,12 @@ struct SettingsView: View {
             HStack(spacing: 8) {
                 if let also, !rec {
                     Keys(label: also, size: 22).opacity(0.55)
-                    Text("ou").font(.footnote).foregroundStyle(.secondary)
+                    Text(L("ou")).font(.footnote).foregroundStyle(.secondary)
                 }
                 Button { AppDelegate.shared.toggleRecording(slot) } label: {
                     Group {
                         if rec {
-                            Text("Nouvelle touche…").font(.footnote.weight(.medium)).foregroundStyle(Brand.blue)
+                            Text(L("Nouvelle touche…")).font(.footnote.weight(.medium)).foregroundStyle(Brand.blue)
                                 .padding(.horizontal, 9).frame(height: 22)
                                 .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Brand.blue.opacity(0.1)))
                                 .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Brand.blue, lineWidth: 1.5))
@@ -138,7 +138,7 @@ struct SettingsView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Cliquer pour changer ce raccourci")
+                .help(L("Cliquer pour changer ce raccourci"))
             }
         } label: { label(slot.title, note) }
     }

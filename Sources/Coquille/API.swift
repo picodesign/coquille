@@ -22,8 +22,8 @@ enum API {
         do { (data, resp) = try await URLSession.shared.data(for: r) }
         catch let e as URLError where e.code == .cancelled { throw CancellationError() }
         catch is CancellationError { throw CancellationError() }
-        catch let e as URLError where e.code == .timedOut { throw APIError(message: "\(p.short) met trop de temps à répondre. Réessaie dans un instant") }
-        catch { throw APIError(message: "\(p.short) est injoignable. Vérifie la connexion internet, puis réessaie") }
+        catch let e as URLError where e.code == .timedOut { throw APIError(message: L("%@ met trop de temps à répondre. Réessaie dans un instant", p.short)) }
+        catch { throw APIError(message: L("%@ est injoignable. Vérifie la connexion internet, puis réessaie", p.short)) }
         let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else { throw APIError(message: p.explain(status, model: model), status: status) }
         return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
@@ -49,7 +49,7 @@ enum API {
     }
 
     /// La réponse a été coupée : l’insérer remplacerait la sélection en perdant la fin.
-    static var tooLong: APIError { APIError(message: "Le texte est trop long pour ce modèle. Sélectionne un passage plus court") }
+    static var tooLong: APIError { APIError(message: L("Le texte est trop long pour ce modèle. Sélectionne un passage plus court")) }
 
     static func ask(_ p: Provider, key: String, model: String, system: String, input: String) async throws -> String {
         if p == .anthropic {
@@ -64,11 +64,11 @@ enum API {
                 body["output_config"] = nil
                 json = try await call(p, key: key, path: "/messages", body: body, model: model)
             }
-            if json["stop_reason"] as? String == "refusal" { throw APIError(message: "Le modèle a refusé ce texte") }
+            if json["stop_reason"] as? String == "refusal" { throw APIError(message: L("Le modèle a refusé ce texte")) }
             if json["stop_reason"] as? String == "max_tokens" { throw tooLong }
             let text = (json["content"] as? [[String: Any]] ?? []).filter { $0["type"] as? String == "text" }
                 .compactMap { $0["text"] as? String }.joined()
-            guard !text.isEmpty else { throw APIError(message: "\(p.short) a renvoyé une réponse vide. Réessaie") }
+            guard !text.isEmpty else { throw APIError(message: L("%@ a renvoyé une réponse vide. Réessaie", p.short)) }
             return text
         }
         var body: [String: Any] = ["model": model, "messages": [["role": "system", "content": system], ["role": "user", "content": input]]]
@@ -84,7 +84,7 @@ enum API {
         let choice = (json["choices"] as? [[String: Any]])?.first
         if choice?["finish_reason"] as? String == "length" { throw tooLong }
         let message = choice?["message"] as? [String: Any]
-        guard let text = message?["content"] as? String, !text.isEmpty else { throw APIError(message: "\(p.short) a renvoyé une réponse vide. Réessaie") }
+        guard let text = message?["content"] as? String, !text.isEmpty else { throw APIError(message: L("%@ a renvoyé une réponse vide. Réessaie", p.short)) }
         return text
     }
 }
