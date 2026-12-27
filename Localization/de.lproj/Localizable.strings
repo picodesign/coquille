@@ -17,7 +17,7 @@
 "Appuie sur la nouvelle touche, Esc annule" = "Drücke die neue Taste, Esc bricht ab";
 "Aucun texte sélectionné" = "Kein Text ausgewählt";
 "Aucune clé" = "Kein Schlüssel";
-"Aucune clé %@ n’est enregistrée. Ajoute-la dans les réglages de Coquille" = "Es ist kein Schlüssel von %@ gespeichert. Füge ihn in den Einstellungen von Coquille hinzu";
+"Aucune clé %@ n’est enregistrée. Ajoute-la dans les réglages de Coquille" = "Es ist kein Schlüssel von %@ gespeichert. Füge einen in den Einstellungen von Coquille hinzu";
 "Aucune coquille" = "Keine Fehler";
 "Autorisation" = "Berechtigung";
 "Autoriser Coquille" = "Coquille erlauben";
@@ -112,11 +112,11 @@
 "Passe de Corriger à Reformuler et relance la relecture" = "Wechselt zwischen Korrigieren und Umformulieren und startet neu";
 "Passer" = "Überspringen";
 "Pour copier la sélection et coller la correction, macOS demande ton accord" = "Um die Auswahl zu kopieren und die Korrektur einzusetzen, braucht macOS deine Erlaubnis";
-"Pour corriger une phrase, %@ suffit et répond vite" = "Um einen Satz zu korrigieren, reicht %@ und antwortet schnell";
+"Pour corriger une phrase, %@ suffit et répond vite" = "%@ reicht zum Korrigieren eines Satzes und antwortet schnell";
 "Pour corriger une phrase, un modèle rapide suffit" = "Um einen Satz zu korrigieren, reicht ein schnelles Modell";
 "Quitter" = "Beenden";
 "Raccourci global" = "Globaler Kurzbefehl";
-"Refaire" = "Neu";
+"Refaire" = "Neu erstellen";
 "Reformulation…" = "Wird umformuliert …";
 "Reformuler" = "Umformulieren";
 "Relecture impossible" = "Korrektur nicht möglich";

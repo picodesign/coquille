@@ -24,12 +24,18 @@ jobs:
       - run: ./build.sh
       # Une langue plus longue que le français peut déborder : les planches le montrent
       - name: Planches dans chaque langue
+        timeout-minutes: 4
         run: |
+          app=/Applications/Coquille.app/Contents/MacOS/Coquille
+          # Une langue par processus, arrêté au bout de 90 s s'il se bloque
+          render() { perl -e 'alarm 90; exec @ARGV' "$app" --snapshot "planches/$1" ${2:-} -AppleLanguages "($1)"; }
+          pids=()
           for l in fr en es de it pt-BR; do
-            /Applications/Coquille.app/Contents/MacOS/Coquille --snapshot "planches/$l" -AppleLanguages "($l)"
-            /Applications/Coquille.app/Contents/MacOS/Coquille --snapshot "planches/$l" --accueil -AppleLanguages "($l)"
+            (render "$l" && render "$l" --accueil) & pids+=($!)
           done
+          for p in "${pids[@]}"; do wait "$p"; done
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: planches
           path: planches

@@ -20,12 +20,12 @@
 "Aucune clé %@ n’est enregistrée. Ajoute-la dans les réglages de Coquille" = "Nessuna chiave %@ salvata. Aggiungila nelle impostazioni di Coquille";
 "Aucune coquille" = "Nessun refuso";
 "Autorisation" = "Autorizzazione";
-"Autoriser Coquille" = "Autorizzare Coquille";
+"Autoriser Coquille" = "Autorizza Coquille";
 "Autorisé" = "Autorizzato";
 "Autre…" = "Altro…";
-"Cette touche sert déjà à « %@ »" = "Questo tasto serve già per «%@»";
+"Cette touche sert déjà à « %@ »" = "Questo tasto è già usato per «%@»";
 "Changer de mode" = "Cambia modalità";
-"Choisir l’IA qui relit" = "Scegliere l’IA che rilegge";
+"Choisir l’IA qui relit" = "Scegli l’IA che rilegge";
 "Claude Code est installé sur ce Mac" = "Claude Code è installato su questo Mac";
 "Claude Code est introuvable. Installe-le (claude.com/claude-code) puis connecte-toi avec ton abonnement" = "Claude Code non è stato trovato. Installalo (claude.com/claude-code), poi accedi con il tuo abbonamento";
 "Claude Code n’a pas répondu (code %ld). Réessaie" = "Claude Code non ha risposto (codice %ld). Riprova";
@@ -39,7 +39,7 @@
 "Clé enregistrée" = "Chiave salvata";
 "Clé valide" = "Chiave valida";
 "Colle la clé ici" = "Incolla la chiave qui";
-"Coller la clé" = "Incollare la chiave";
+"Coller la clé" = "Incolla la chiave";
 "Commencer" = "Inizia";
 "Comment ça marche" = "Come funziona";
 "Comparer" = "Confronta";
@@ -67,7 +67,7 @@
 "Elle se crée sur le site du fournisseur, qui facture l’usage" = "Si crea sul sito del fornitore, che fattura l’utilizzo";
 "Elle sert à copier la sélection et à coller la correction. Active Coquille dans la liste qui s’ouvre, cette fenêtre se met à jour toute seule" = "Serve a copiare la selezione e a incollare la correzione. Attiva Coquille nell’elenco che si apre, questa finestra si aggiorna da sola";
 "Espace" = "Spazio";
-"Essayer" = "Provare";
+"Essayer" = "Prova";
 "Ferme la fenêtre sans toucher au texte" = "Chiude la finestra senza toccare il testo";
 "Fermer" = "Chiudi";
 "Fournisseur" = "Fornitore";

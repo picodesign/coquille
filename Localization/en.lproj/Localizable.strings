@@ -13,8 +13,8 @@
 "Accessibilité" = "Accessibility";
 "Active Coquille dans la liste qui s’ouvre" = "Turn on Coquille in the list that opens";
 "Annuler" = "Cancel";
-"Appeler Coquille" = "Calling Coquille";
-"Appuie sur la nouvelle touche, Esc annule" = "Press the new key, Esc cancels";
+"Appeler Coquille" = "Open Coquille";
+"Appuie sur la nouvelle touche, Esc annule" = "Press the new key, or Esc to cancel";
 "Aucun texte sélectionné" = "No text selected";
 "Aucune clé" = "No key";
 "Aucune clé %@ n’est enregistrée. Ajoute-la dans les réglages de Coquille" = "No %@ key is saved. Add one in Coquille’s settings";
@@ -65,7 +65,7 @@
 "Depuis n’importe quelle app, avec ⌃, ⌥ ou ⌘" = "From any app, with ⌃, ⌥ or ⌘";
 "Détecté" = "Detected";
 "Elle se crée sur le site du fournisseur, qui facture l’usage" = "You create it on the provider’s site, which bills your usage";
-"Elle sert à copier la sélection et à coller la correction. Active Coquille dans la liste qui s’ouvre, cette fenêtre se met à jour toute seule" = "It’s used to copy the selection and paste the correction. Turn on Coquille in the list that opens, this window updates by itself";
+"Elle sert à copier la sélection et à coller la correction. Active Coquille dans la liste qui s’ouvre, cette fenêtre se met à jour toute seule" = "It’s used to copy the selection and paste the correction. Turn on Coquille in the list that opens; this window updates by itself";
 "Espace" = "Space";
 "Essayer" = "Try It";
 "Ferme la fenêtre sans toucher au texte" = "Closes the window without touching the text";
@@ -82,9 +82,9 @@
 "Insérer dans %@" = "Insert in %@";
 "Insérer la correction" = "Insert the correction";
 "Introuvable. Installe-le, lance « claude » dans un terminal et connecte-toi" = "Not found. Install it, run “claude” in a terminal and sign in";
-"Je vous envoie le dossier demain, vous pouvez me confirmer la réception ?" = "I’ll send you the file tomorrow, can you confirm you received it?";
+"Je vous envoie le dossier demain, vous pouvez me confirmer la réception ?" = "I’ll send you the file tomorrow. Can you confirm once you’ve received it?";
 "La clé reste dans le trousseau de ce Mac" = "The key stays in this Mac’s keychain";
-"La clé reste dans le trousseau de ce Mac. Les textes partent chez le fournisseur choisi, Coquille n’en garde aucun" = "The key stays in this Mac’s keychain. Texts go to the provider you chose, Coquille keeps none";
+"La clé reste dans le trousseau de ce Mac. Les textes partent chez le fournisseur choisi, Coquille n’en garde aucun" = "The key stays in this Mac’s keychain. Texts go to the provider you chose; Coquille keeps none";
 "Lancer au démarrage" = "Open at Login";
 "Lancer au démarrage du Mac" = "Open at login";
 "Le compte %@ n’a plus de crédit. Recharge-le sur le site du fournisseur" = "The %@ account is out of credit. Top it up on the provider’s site";
@@ -93,7 +93,7 @@
 "Le même raccourci marche dans toutes tes apps" = "The same shortcut works in all your apps";
 "Le raccourci %@ est déjà pris par une autre app. Choisis-en un autre" = "The shortcut %@ is already taken by another app. Choose another one";
 "Le raccourci global doit contenir ⌃, ⌥ ou ⌘ (ex. ⌃⌥C)" = "The global shortcut must include ⌃, ⌥ or ⌘ (e.g. ⌃⌥C)";
-"Le texte ci-dessous est sélectionné, appuie sur le raccourci" = "The text below is selected, press the shortcut";
+"Le texte ci-dessous est sélectionné, appuie sur le raccourci" = "The text below is selected. Press the shortcut";
 "Le texte est trop long pour ce modèle. Sélectionne un passage plus court" = "The text is too long for this model. Select a shorter passage";
 "Le texte ne quitte pas l’ordinateur" = "The text never leaves the computer";
 "Le trousseau n’a pas enregistré la clé. Déverrouille-le, puis réessaie" = "The keychain didn’t save the key. Unlock it, then try again";
@@ -129,8 +129,8 @@
 "Réglages…" = "Settings…";
 "Rétablir les raccourcis" = "Reset Shortcuts";
 "Sert à copier la sélection et à coller la correction" = "Used to copy the selection and paste the correction";
-"Sélectionne ton texte, puis rappelle Coquille" = "Select your text, then call Coquille again";
-"Sélectionne un texte dans n’importe quelle app, puis rappelle Coquille" = "Select text in any app, then call Coquille again";
+"Sélectionne ton texte, puis rappelle Coquille" = "Select your text, then open Coquille again";
+"Sélectionne un texte dans n’importe quelle app, puis rappelle Coquille" = "Select text in any app, then open Coquille again";
 "Tel que l’écrit %@" = "As written by %@";
 "Terminer" = "Done";
 "Texte reformulé" = "Text rephrased";
@@ -138,7 +138,7 @@
 "Vérification…" = "Checking…";
 "Vérifier" = "Check";
 "Vérifier la clé" = "Check Key";
-"je vous envoi le dossier demain, vous pouvez me confirmé la reception ?" = "i send you the file tommorow, can you confirm you recieved it ?";
+"je vous envoi le dossier demain, vous pouvez me confirmé la reception ?" = "i’ll send you the file tommorow. can you confirm once youve recieved it ?";
 "ou" = "or";
 "pour insérer" = "to insert";
 "puis" = "then";
