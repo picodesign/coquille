@@ -9,14 +9,21 @@ struct Why: Equatable {
     var text: String?
     var failed = false
 
+    /// Le dernier « Source : » de la réponse, quelle que soit l’espace devant les deux-points.
+    private var sourceMark: Range<String.Index>? {
+        guard let t = text else { return nil }
+        var last: Range<String.Index>?, from = t.startIndex
+        while let r = t.range(of: "\\bSource\\s*:", options: .regularExpression, range: from..<t.endIndex) { last = r; from = r.upperBound }
+        return last
+    }
     /// La règle, sans la ligne de source.
     var rule: String {
         guard let t = text else { return "" }
-        guard let r = t.range(of: "Source :") ?? t.range(of: "Source:") else { return t.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard let r = sourceMark else { return t.trimmingCharacters(in: .whitespacesAndNewlines) }
         return t[..<r.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
     }
     var source: String? {
-        guard let t = text, let r = t.range(of: "Source :") ?? t.range(of: "Source:") else { return nil }
+        guard let t = text, let r = sourceMark else { return nil }
         let v = t[r.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
         return v.isEmpty ? nil : v
     }

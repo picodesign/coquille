@@ -1,13 +1,12 @@
 import AppKit
 import Carbon
 import Combine
-import ServiceManagement
 import SwiftUI
 
 // MARK: - App
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     static var shared: AppDelegate!
     var status: NSStatusItem!
     var panel: KeyPanel!
@@ -23,7 +22,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     var triggerItem: NSMenuItem!
     var handlerInstalled = false
     var hotKeyRef: EventHotKeyRef?
-    var savedClipboard: [NSPasteboardItem] = []
+    var loginItem: NSMenuItem!
+    var copying = false                   // une copie de la sélection est en cours
     var targetApp: NSRunningApplication?
 
     func applicationDidFinishLaunching(_ n: Notification) {
@@ -63,21 +63,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         m.addItem(.separator())
         m.addItem(withTitle: "Comment ça marche", action: #selector(openWelcome), keyEquivalent: "")
         m.addItem(withTitle: "Réglages…", action: #selector(openSettings), keyEquivalent: ",")
-        let login = NSMenuItem(title: "Lancer au démarrage", action: #selector(toggleLogin(_:)), keyEquivalent: "")
-        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
-        m.addItem(login)
+        loginItem = m.addItem(withTitle: "Lancer au démarrage", action: #selector(toggleLogin), keyEquivalent: "")
         m.addItem(.separator())
         m.addItem(withTitle: "Quitter", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         for i in m.items where i.action != #selector(NSApplication.terminate(_:)) { i.target = self }
+        m.delegate = self
         status.menu = m
         refreshMenu()
     }
 
-    @objc func toggleLogin(_ item: NSMenuItem) {
-        do {
-            if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister(); item.state = .off }
-            else { try SMAppService.mainApp.register(); item.state = .on }
-        } catch { NSLog("Coquille login item: \(error)") }
+    /// L’état se lit à chaque ouverture : il a pu changer dans les réglages de Coquille ou du Mac.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        loginItem.state = LoginItem.enabled ? .on : .off
+    }
+
+    @objc func toggleLogin() {
+        SettingsModel.shared.login = LoginItem.set(!LoginItem.enabled)
     }
 
     func refreshMenu() {
@@ -245,6 +246,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc func trigger() {
         if panel.isVisible && session.shown { close(); return }
+        guard !copying else { return }        // un second appui pendant la copie prendrait la sélection pour l’ancien presse-papiers
         guard Engine.ready else { openWelcome(); return }
         // Essai de l’accueil : la phrase d’exemple part au moteur, sans copier ni coller dans une autre app
         let wm = WelcomeModel.shared
@@ -266,19 +268,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
         targetApp = NSWorkspace.shared.frontmostApplication
-        savedClipboard = Pasteboard.snapshot()
+        let saved = Pasteboard.snapshot()
         let before = Pasteboard.pb.changeCount
-        Pasteboard.cmd(8) // Cmd+C
+        copying = true
+        Pasteboard.copy()
 
         Task { @MainActor in
+            defer { copying = false }
             // attend que la copie arrive (max ~0,6 s)
             for _ in 0..<30 where Pasteboard.pb.changeCount == before {
                 try? await Task.sleep(nanoseconds: 20_000_000)
             }
-            let text = Pasteboard.pb.changeCount != before ? (Pasteboard.pb.string(forType: .string) ?? "") : ""
-            Pasteboard.restore(savedClipboard)
+            let copied = Pasteboard.pb.changeCount != before
+            let text = copied ? (Pasteboard.pb.string(forType: .string) ?? "") : ""
+            if copied { Pasteboard.restore(saved) }
             session.appName = targetApp?.localizedName ?? ""
             if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                session.original = ""         // sinon « Refaire » relirait le texte de la fois d’avant
                 session.phase = .empty
             } else {
                 session.original = text
@@ -348,7 +354,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func close(animated: Bool = true) {
-        session.task?.cancel()
+        session.task?.cancel(); session.whyTask?.cancel()
         session.shown = false
         guard animated else { panel.orderOut(nil); return }
         NSAnimationContext.runAnimationGroup({ c in
@@ -426,7 +432,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         Pasteboard.set(r)
         targetApp?.activate()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-            Pasteboard.cmd(9) // Cmd+V → remplace la sélection
+            Pasteboard.paste() // remplace la sélection
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Pasteboard.restore(saved) }
         }
     }

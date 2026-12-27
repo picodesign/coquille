@@ -48,6 +48,9 @@ enum API {
         ids.filter { id in !notText.contains { id.lowercased().contains($0) } }
     }
 
+    /// La réponse a été coupée : l’insérer remplacerait la sélection en perdant la fin.
+    static var tooLong: APIError { APIError(message: "Le texte est trop long pour ce modèle. Sélectionne un passage plus court") }
+
     static func ask(_ p: Provider, key: String, model: String, system: String, input: String) async throws -> String {
         if p == .anthropic {
             // Relecture : une réponse courte et rapide, donc l’effort le plus bas. Les modèles plus anciens
@@ -62,6 +65,7 @@ enum API {
                 json = try await call(p, key: key, path: "/messages", body: body, model: model)
             }
             if json["stop_reason"] as? String == "refusal" { throw APIError(message: "Le modèle a refusé ce texte") }
+            if json["stop_reason"] as? String == "max_tokens" { throw tooLong }
             let text = (json["content"] as? [[String: Any]] ?? []).filter { $0["type"] as? String == "text" }
                 .compactMap { $0["text"] as? String }.joined()
             guard !text.isEmpty else { throw APIError(message: "\(p.short) a renvoyé une réponse vide. Réessaie") }
@@ -77,7 +81,9 @@ enum API {
             body["reasoning_effort"] = nil
             json = try await call(p, key: key, path: "/chat/completions", body: body, model: model)
         }
-        let message = (json["choices"] as? [[String: Any]])?.first?["message"] as? [String: Any]
+        let choice = (json["choices"] as? [[String: Any]])?.first
+        if choice?["finish_reason"] as? String == "length" { throw tooLong }
+        let message = choice?["message"] as? [String: Any]
         guard let text = message?["content"] as? String, !text.isEmpty else { throw APIError(message: "\(p.short) a renvoyé une réponse vide. Réessaie") }
         return text
     }

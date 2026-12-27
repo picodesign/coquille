@@ -46,7 +46,8 @@ final class EngineModel: ObservableObject {
             load()
         }
     }
-    @Published var key = ""
+    /// Une clé modifiée n’est plus une clé vérifiée.
+    @Published var key = "" { didSet { if live, key != oldValue, check != .checking { check = .idle } } }
     @Published var model = "" { didSet { if live, !model.isEmpty { UserDefaults.standard.set(model, forKey: "model.\(provider.rawValue)") } } }
     @Published var models: [String] = []
     @Published var advised = ""           // le modèle que Coquille conseille dans la liste du fournisseur
@@ -94,7 +95,11 @@ final class EngineModel: ObservableObject {
         do {
             let list = try await API.models(p, key: k)
             guard p == provider else { return false }
-            Keychain.set(k, p.rawValue)
+            guard Keychain.set(k, p.rawValue) else {
+                saved = false
+                check = .failed("Le trousseau n’a pas enregistré la clé. Déverrouille-le, puis réessaie")
+                return false
+            }
             key = k; saved = true
             fill(list, for: p)
             check = model.isEmpty ? .failed("\(p.short) accepte la clé mais ne propose aucun modèle de texte") : .ok

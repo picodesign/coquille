@@ -3,6 +3,16 @@ import Combine
 import ServiceManagement
 import SwiftUI
 
+/// Le lancement au démarrage. macOS peut le refuser : on relit l’état au lieu de le supposer.
+enum LoginItem {
+    static var enabled: Bool { SMAppService.mainApp.status == .enabled }
+    static func set(_ on: Bool) -> Bool {
+        do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } }
+        catch { NSLog("Coquille login item: \(error)") }
+        return enabled
+    }
+}
+
 // MARK: - Réglages
 
 @MainActor
@@ -10,7 +20,7 @@ final class SettingsModel: ObservableObject {
     static let shared = SettingsModel()
     @Published var cliFound = Claude.cliPath != nil
     @Published var trusted = AXIsProcessTrusted()
-    @Published var login = SMAppService.mainApp.status == .enabled
+    @Published var login = LoginItem.enabled
     var live = true                       // faux pour les planches de contrôle, qui posent les états à la main
 }
 
@@ -27,9 +37,8 @@ struct SettingsView: View {
                 shortcut(.global, "Depuis n’importe quelle app, avec ⌃, ⌥ ou ⌘")
                 Toggle(isOn: $m.login) { label("Lancer au démarrage du Mac", "Coquille attend dans la barre des menus") }
                     .onChange(of: m.login) { _, on in
-                        guard m.live else { return }
-                        do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } }
-                        catch { NSLog("Coquille login item: \(error)") }
+                        guard m.live, on != LoginItem.enabled else { return }
+                        m.login = LoginItem.set(on)
                     }
             }
             Section {

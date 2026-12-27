@@ -24,14 +24,16 @@ enum Slot: String, CaseIterable {
     }
     var fallback: Key {
         switch self {
-        case .global: return Key(code: 50, mods: controlKey, label: "⌃`")
-        case .insert: return Key(code: 9, label: "V")
-        case .copy: return Key(code: 8, label: "C")
+        case .global: return Key(code: 50, mods: controlKey, label: "⌃" + (Layout.character(50) ?? "`").uppercased())
+        case .insert: return letter("v", 9)
+        case .copy: return letter("c", 8)
         case .mode: return Key(code: 48, label: "⇥")
-        case .compare: return Key(code: 0, label: "A")
-        case .regenerate: return Key(code: 15, label: "R")
+        case .compare: return letter("a", 0)
+        case .regenerate: return letter("r", 15)
         }
     }
+    /// Une touche désignée par sa lettre, là où le clavier la place.
+    private func letter(_ l: String, _ qwerty: Int) -> Key { Key(code: Layout.code(for: l, fallback: qwerty), label: l.uppercased()) }
 }
 
 @MainActor
