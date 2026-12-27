@@ -1,13 +1,12 @@
 import AppKit
 import Carbon
 import Combine
-import ServiceManagement
 import SwiftUI
 
 // MARK: - App
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     static var shared: AppDelegate!
     var status: NSStatusItem!
     var panel: KeyPanel!
@@ -23,7 +22,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     var triggerItem: NSMenuItem!
     var handlerInstalled = false
     var hotKeyRef: EventHotKeyRef?
-    var savedClipboard: [NSPasteboardItem] = []
+    var loginItem: NSMenuItem!
+    var copying = false                   // une copie de la sélection est en cours
     var targetApp: NSRunningApplication?
 
     func applicationDidFinishLaunching(_ n: Notification) {
@@ -61,27 +61,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let m = NSMenu()
         triggerItem = m.addItem(withTitle: "", action: #selector(trigger), keyEquivalent: "")
         m.addItem(.separator())
-        m.addItem(withTitle: "Comment ça marche", action: #selector(openWelcome), keyEquivalent: "")
-        m.addItem(withTitle: "Réglages…", action: #selector(openSettings), keyEquivalent: ",")
-        let login = NSMenuItem(title: "Lancer au démarrage", action: #selector(toggleLogin(_:)), keyEquivalent: "")
-        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
-        m.addItem(login)
+        m.addItem(withTitle: L("Comment ça marche"), action: #selector(openWelcome), keyEquivalent: "")
+        m.addItem(withTitle: L("Réglages…"), action: #selector(openSettings), keyEquivalent: ",")
+        loginItem = m.addItem(withTitle: L("Lancer au démarrage"), action: #selector(toggleLogin), keyEquivalent: "")
         m.addItem(.separator())
-        m.addItem(withTitle: "Quitter", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        m.addItem(withTitle: L("Quitter"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         for i in m.items where i.action != #selector(NSApplication.terminate(_:)) { i.target = self }
+        m.delegate = self
         status.menu = m
         refreshMenu()
     }
 
-    @objc func toggleLogin(_ item: NSMenuItem) {
-        do {
-            if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister(); item.state = .off }
-            else { try SMAppService.mainApp.register(); item.state = .on }
-        } catch { NSLog("Coquille login item: \(error)") }
+    /// L’état se lit à chaque ouverture : il a pu changer dans les réglages de Coquille ou du Mac.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        loginItem.state = LoginItem.enabled ? .on : .off
+    }
+
+    @objc func toggleLogin() {
+        SettingsModel.shared.login = LoginItem.set(!LoginItem.enabled)
     }
 
     func refreshMenu() {
-        triggerItem.title = "Corriger la sélection  (\(Shortcuts.shared[.global].label))"
+        triggerItem.title = L("Corriger la sélection") + "  (\(Shortcuts.shared[.global].label))"
     }
 
     // Accueil / réglages
@@ -108,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc func openSettings() {
         if settingsWindow == nil {
             let w = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
-            w.title = "Réglages de Coquille"
+            w.title = L("Réglages de Coquille")
             w.isReleasedWhenClosed = false
             let host = NSHostingView(rootView: SettingsView())
             w.contentView = host
@@ -162,22 +163,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if f.contains(.shift) { mods |= shiftKey; sym += "⇧" }
             if f.contains(.command) { mods |= cmdKey; sym += "⌘" }
             guard mods & (controlKey | optionKey | cmdKey) != 0 else {
-                sc.error = "Le raccourci global doit contenir ⌃, ⌥ ou ⌘ (ex. ⌃⌥C)."
+                sc.error = L("Le raccourci global doit contenir ⌃, ⌥ ou ⌘ (ex. ⌃⌥C)")
                 NSSound.beep(); return
             }
             sc.set(.global, Key(code: code, mods: mods, label: sym + keyName(e)))
         } else {
             guard f.intersection([.command, .control, .option]).isEmpty else {
-                sc.error = "Dans la fenêtre, choisis une touche seule (sans ⌃, ⌥ ni ⌘)."
+                sc.error = L("Dans la fenêtre, choisis une touche seule (sans ⌃, ⌥ ni ⌘)")
                 NSSound.beep(); return
             }
             if code == 36 || code == 76 {
-                sc.error = "↩ est déjà réservée à l’insertion."
+                sc.error = L("↩ est déjà réservée à l’insertion")
                 NSSound.beep(); return
             }
             let others: [Slot] = [.insert, .copy, .mode, .compare, .regenerate].filter { $0 != slot }
             if let clash = others.first(where: { sc[$0].code == code }) {
-                sc.error = "Cette touche sert déjà à « \(clash.title) »."
+                sc.error = L("Cette touche sert déjà à « %@ »", clash.title)
                 NSSound.beep(); return
             }
             sc.set(slot, Key(code: code, label: keyName(e)))
@@ -205,7 +206,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let id = EventHotKeyID(signature: OSType(0x5445_4143), id: 1)
         let err = RegisterEventHotKey(UInt32(k.code), UInt32(k.mods), id, GetApplicationEventTarget(), 0, &hotKeyRef)
         if err != noErr {
-            Shortcuts.shared.error = "Le raccourci \(k.label) est déjà pris par une autre app : choisis-en un autre."
+            Shortcuts.shared.error = L("Le raccourci %@ est déjà pris par une autre app. Choisis-en un autre", k.label)
             NSLog("Coquille: raccourci indisponible (\(err))")
         }
     }
@@ -245,6 +246,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc func trigger() {
         if panel.isVisible && session.shown { close(); return }
+        guard !copying else { return }        // un second appui pendant la copie prendrait la sélection pour l’ancien presse-papiers
         guard Engine.ready else { openWelcome(); return }
         // Essai de l’accueil : la phrase d’exemple part au moteur, sans copier ni coller dans une autre app
         let wm = WelcomeModel.shared
@@ -266,19 +268,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
         targetApp = NSWorkspace.shared.frontmostApplication
-        savedClipboard = Pasteboard.snapshot()
+        let saved = Pasteboard.snapshot()
         let before = Pasteboard.pb.changeCount
-        Pasteboard.cmd(8) // Cmd+C
+        copying = true
+        Pasteboard.copy()
 
         Task { @MainActor in
+            defer { copying = false }
             // attend que la copie arrive (max ~0,6 s)
             for _ in 0..<30 where Pasteboard.pb.changeCount == before {
                 try? await Task.sleep(nanoseconds: 20_000_000)
             }
-            let text = Pasteboard.pb.changeCount != before ? (Pasteboard.pb.string(forType: .string) ?? "") : ""
-            Pasteboard.restore(savedClipboard)
+            let copied = Pasteboard.pb.changeCount != before
+            let text = copied ? (Pasteboard.pb.string(forType: .string) ?? "") : ""
+            if copied { Pasteboard.restore(saved) }
             session.appName = targetApp?.localizedName ?? ""
             if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                session.original = ""         // sinon « Refaire » relirait le texte de la fois d’avant
                 session.phase = .empty
             } else {
                 session.original = text
@@ -303,7 +309,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             while !Task.isCancelled, panel.isVisible, case .needsAccess = session.phase {
                 if AXIsProcessTrusted() {
                     withAnimation(Motion.reveal) {
-                        session.phase = .notice("Sélectionne ton texte, puis rappelle Coquille")
+                        session.phase = .notice(L("Sélectionne ton texte, puis rappelle Coquille"))
                     }
                     panel.orderFrontRegardless()
                     return
@@ -348,7 +354,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func close(animated: Bool = true) {
-        session.task?.cancel()
+        session.task?.cancel(); session.whyTask?.cancel()
         session.shown = false
         guard animated else { panel.orderOut(nil); return }
         NSAnimationContext.runAnimationGroup({ c in
@@ -426,7 +432,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         Pasteboard.set(r)
         targetApp?.activate()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-            Pasteboard.cmd(9) // Cmd+V → remplace la sélection
+            Pasteboard.paste() // remplace la sélection
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Pasteboard.restore(saved) }
         }
     }

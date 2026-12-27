@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <em>A macOS menu bar app that proofreads the selected text in any app, using the AI provider you already pay for. Interface in French.</em>
+  <strong>Français</strong> · <a href="README.en.md">English</a>
 </p>
 
 ![Un message avec des fautes est sélectionné, le raccourci ouvre Coquille, la correction remplace le texte](docs/geste.gif)
@@ -22,6 +22,8 @@
 3. Relis la correction, puis `↩` pour remplacer la sélection
 
 Les mots corrigés sont en bleu. Un clic sur l'un d'eux affiche la règle de grammaire et sa source. La touche `A` montre les fautes barrées à côté des corrections, `⇥` passe de Corriger à Reformuler.
+
+La touche `` ` `` est celle d'un clavier américain. Coquille affiche le nom de la touche de ton clavier dans son menu et ses réglages.
 
 Tous les raccourcis se changent dans les réglages, le raccourci d'appel comme les touches de la fenêtre : clique sur une touche, puis tape celle que tu veux.
 
@@ -37,6 +39,14 @@ Coquille ne fournit pas de modèle. Elle se branche sur celui que tu choisis.
 | Clé d'un fournisseur | Une clé chez Anthropic, Google, OpenAI, Mistral ou Moonshot |
 
 Avec une clé, Coquille lit la liste des modèles du fournisseur et en conseille un rapide. Le choix reste libre, y compris un identifiant tapé à la main.
+
+## Langues
+
+L'interface existe en français, anglais, espagnol, allemand, italien et portugais du Brésil. Elle suit la langue du Mac, et passe en anglais si la tienne n'y est pas. Pour en choisir une autre : Réglages Système, Général, Langue et région, Applications.
+
+Coquille corrige un texte dans sa propre langue, quelle que soit celle de l'interface. La règle d'une correction s'explique dans la langue de l'interface.
+
+Les traductions ont été écrites et relues par une IA, pas encore par des personnes dont c'est la langue. Une tournure maladroite se corrige dans `Localization/`.
 
 ## Tes textes
 
@@ -75,7 +85,7 @@ La signature est provisoire. Après chaque compilation, macOS redemande l'autori
 
 ## Le code
 
-Un paquet Swift sans dépendance : SwiftUI et AppKit, environ 2 200 lignes.
+Un paquet Swift sans dépendance : SwiftUI et AppKit, environ 2 400 lignes.
 
 | Fichier de `Sources/Coquille/` | Rôle |
 |---|---|
@@ -91,9 +101,13 @@ Un paquet Swift sans dépendance : SwiftUI et AppKit, environ 2 200 lignes.
 | `Welcome.swift` | Accueil du premier lancement |
 | `Settings.swift`, `KeyRows.swift` | Réglages |
 | `Shortcuts.swift`, `Keys.swift` | Raccourcis et dessin des touches |
+| `Language.swift` | Textes de l'interface dans la langue du Mac |
+| `Layout.swift` | Place des lettres selon la disposition du clavier |
 | `Brand.swift`, `Logotype.swift`, `Motion.swift` | Couleurs, emblème, animations |
 | `Pasteboard.swift` | Presse-papiers et frappes simulées |
 | `Snapshot.swift` | Planches de contrôle |
+
+Les traductions sont dans `Localization/`, un dossier par langue.
 
 ## Tester
 
@@ -101,14 +115,16 @@ Un paquet Swift sans dépendance : SwiftUI et AppKit, environ 2 200 lignes.
 swift test
 ```
 
-Les tests couvrent la comparaison de textes, le découpage de la règle et de sa source, le choix du modèle conseillé et les messages d'erreur. L'interface se contrôle en images :
+Les tests couvrent la comparaison de textes, le découpage de la règle et de sa source, le choix du modèle conseillé, les messages d'erreur, la disposition du clavier et les traductions. L'interface se contrôle en images :
 
 ```sh
 /Applications/Coquille.app/Contents/MacOS/Coquille --snapshot planches
 /Applications/Coquille.app/Contents/MacOS/Coquille --snapshot planches --accueil
 ```
 
-Ces commandes rendent chaque état de l'app en PNG, en clair et en sombre. `--demo`, `--accueil` et `--reglages` ouvrent une fenêtre précise.
+Ces commandes rendent chaque état de l'app en PNG, en clair et en sombre. `--demo`, `--accueil` et `--reglages` ouvrent une fenêtre précise. Ajoute `-AppleLanguages "(de)"` à la fin pour voir une autre langue.
+
+À chaque demande de fusion, GitHub lance les tests, compile l'app et joint les planches dans toutes les langues.
 
 ## Contribuer
 

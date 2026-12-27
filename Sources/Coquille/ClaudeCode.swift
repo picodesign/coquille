@@ -38,7 +38,7 @@ enum Claude {
     /// Une question, une réponse en texte : sert à la relecture comme à la justification d’une correction.
     static func ask(system: String, input: String) async throws -> String {
         guard let cli = cliPath else {
-            throw APIError(message: "Claude Code est introuvable. Installe-le (claude.com/claude-code) puis connecte-toi avec ton abonnement.")
+            throw APIError(message: L("Claude Code est introuvable. Installe-le (claude.com/claude-code) puis connecte-toi avec ton abonnement"))
         }
         let box = ProcBox()
         return try await withTaskCancellationHandler {
@@ -71,7 +71,8 @@ enum Claude {
         DispatchQueue.global().asyncAfter(deadline: .now() + 60, execute: timeout)
         defer { timeout.cancel() }
 
-        stdin.fileHandleForWriting.write(Data(input.utf8))
+        // Si `claude` s’est déjà arrêté, l’écriture échoue : la réponse vide dira ce qui s’est passé
+        try? stdin.fileHandleForWriting.write(contentsOf: Data(input.utf8))
         try? stdin.fileHandleForWriting.close()
         let data = stdout.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
@@ -81,15 +82,17 @@ enum Claude {
         if json["is_error"] as? Bool == true || json.isEmpty {
             let low = out.lowercased()
             if low.contains("login") || low.contains("authenticat") || low.contains("api key") {
-                throw APIError(message: "Claude Code n’est pas connecté. Ouvre un terminal, lance « claude » puis « /login » avec ton abonnement.")
+                throw APIError(message: L("Claude Code n’est pas connecté. Ouvre un terminal, lance « claude » puis « /login » avec ton abonnement"))
             }
             if low.contains("limit") {
-                throw APIError(message: "Limite d’usage de ton abonnement atteinte. \(out)")
+                throw APIError(message: L("Limite d’usage de ton abonnement atteinte. %@", out))
             }
-            throw APIError(message: out.isEmpty ? "Claude Code n’a pas répondu (code \(p.terminationStatus)). Réessaie (R)." : out)
+            throw APIError(message: out.isEmpty ? L("Claude Code n’a pas répondu (code %ld). Réessaie", Int(p.terminationStatus)) : out)
         }
-        if json["stop_reason"] as? String == "refusal" { throw APIError(message: "Le modèle a refusé ce texte.") }
-        guard !out.isEmpty else { throw APIError(message: "Réponse vide.") }
+        if json["stop_reason"] as? String == "refusal" { throw APIError(message: L("Le modèle a refusé ce texte")) }
+        // Un texte coupé remplacerait la sélection en perdant la fin
+        if json["stop_reason"] as? String == "max_tokens" { throw API.tooLong }
+        guard !out.isEmpty else { throw APIError(message: L("%@ a renvoyé une réponse vide. Réessaie", "Claude Code")) }
         return out
     }
 }

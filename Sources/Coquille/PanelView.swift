@@ -40,12 +40,12 @@ struct PanelView: View {
     var header: some View {
         HStack(spacing: 10) {
             Logotype(size: 15, loading: isLoading, frozen: frozen)
-            Text(s.copiedFlash ? "Copié" : status).font(.footnote).foregroundStyle(s.copiedFlash ? AnyShapeStyle(Brand.blue) : AnyShapeStyle(.secondary))
+            Text(s.copiedFlash ? L("Copié") : status).font(.footnote).foregroundStyle(s.copiedFlash ? AnyShapeStyle(Brand.blue) : AnyShapeStyle(.secondary))
                 .lineLimit(1)
             Spacer()
             Keys(label: sc[.mode].label, size: 18)
-            Picker("Mode", selection: Binding(get: { s.mode }, set: { s.mode = $0; AppDelegate.shared.regenerate() })) {
-                ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            Picker(L("Mode"), selection: Binding(get: { s.mode }, set: { s.mode = $0; AppDelegate.shared.regenerate() })) {
+                ForEach(Mode.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented).labelsHidden().fixedSize()
         }
@@ -69,20 +69,20 @@ struct PanelView: View {
                     }
                     if let w = s.why { why(w) }
                     else if !whySeen, s.mode == .corriger, (diff?.count ?? 0) > 0 {
-                        Text("Clique sur un mot en bleu pour voir la règle").font(.footnote).foregroundStyle(.tertiary)
+                        Text(L("Clique sur un mot en bleu pour voir la règle")).font(.footnote).foregroundStyle(.tertiary)
                     }
                 }
                 .transition(.blurReveal)
             case .failed(let msg):
-                message("Relecture impossible", msg, symbol: "exclamationmark.circle.fill", color: Brand.red)
+                message(L("Relecture impossible"), msg, symbol: "exclamationmark.circle.fill", color: Brand.red)
             case .empty:
-                message("Aucun texte sélectionné",
-                        "Sélectionne un texte dans n’importe quelle app, puis rappelle Coquille", symbol: nil, color: .secondary, key: sc[.global].label)
+                message(L("Aucun texte sélectionné"),
+                        L("Sélectionne un texte dans n’importe quelle app, puis rappelle Coquille"), symbol: nil, color: .secondary, key: sc[.global].label)
             case .needsAccess:
-                message("Coquille a besoin de l’autorisation Accessibilité",
-                        "Elle sert à copier la sélection et à coller la correction. Active Coquille dans la liste qui s’ouvre, cette fenêtre se met à jour toute seule", symbol: "lock.fill", color: Brand.blue)
+                message(L("Coquille a besoin de l’autorisation Accessibilité"),
+                        L("Elle sert à copier la sélection et à coller la correction. Active Coquille dans la liste qui s’ouvre, cette fenêtre se met à jour toute seule"), symbol: "lock.fill", color: Brand.blue)
             case .notice(let msg):
-                message("Autorisé", msg, symbol: "checkmark.circle.fill", color: .green, key: sc[.global].label)
+                message(L("Autorisé"), msg, symbol: "checkmark.circle.fill", color: .green, key: sc[.global].label)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 50, maxHeight: 360, alignment: .topLeading)
@@ -134,11 +134,11 @@ struct PanelView: View {
 
     var status: String {
         switch s.phase {
-        case .loading: return s.mode == .corriger ? "Relecture…" : "Reformulation…"
+        case .loading: return s.mode == .corriger ? L("Relecture…") : L("Reformulation…")
         case .done:
-            guard s.mode == .corriger else { return "Texte reformulé" }
+            guard s.mode == .corriger else { return L("Texte reformulé") }
             let n = diff?.count ?? 0
-            return n == 0 ? "Aucune coquille" : n == 1 ? "1 coquille corrigée" : "\(n) coquilles corrigées"
+            return n == 0 ? L("Aucune coquille") : n == 1 ? L("1 coquille corrigée") : L("%ld coquilles corrigées", n)
         default: return ""
         }
     }
@@ -148,21 +148,21 @@ struct PanelView: View {
         HStack(spacing: 16) {
             switch s.phase {
             case .done:
-                if s.mode == .corriger, (diff?.count ?? 0) > 0 { hint(sc[.compare].label, s.compare ? "Masquer les fautes" : "Comparer") }
-                hint(sc[.copy].label, "Copier")
-                hint(sc[.regenerate].label, "Refaire")
+                if s.mode == .corriger, (diff?.count ?? 0) > 0 { hint(sc[.compare].label, s.compare ? L("Masquer les fautes") : L("Comparer")) }
+                hint(sc[.copy].label, L("Copier"))
+                hint(sc[.regenerate].label, L("Refaire"))
                 Spacer()
-                primary(s.appName.isEmpty ? "Insérer" : "Insérer dans \(s.appName)", "↩") { AppDelegate.shared.insert() }
+                primary(s.appName.isEmpty ? L("Insérer") : L("Insérer dans %@", s.appName), "↩") { AppDelegate.shared.insert() }
             case .loading:
-                hint("Esc", "Annuler"); Spacer()
+                hint("Esc", L("Annuler")); Spacer()
             case .failed:
-                hint("Esc", "Fermer"); Spacer()
-                primary("Réessayer", sc[.regenerate].label) { AppDelegate.shared.regenerate() }
+                hint("Esc", L("Fermer")); Spacer()
+                primary(L("Réessayer"), sc[.regenerate].label) { AppDelegate.shared.regenerate() }
             case .needsAccess:
-                hint("Esc", "Fermer"); Spacer()
-                primary("Ouvrir Réglages Système", "↩") { AppDelegate.shared.openAccessibilitySettings() }
+                hint("Esc", L("Fermer")); Spacer()
+                primary(L("Ouvrir Réglages Système"), "↩") { AppDelegate.shared.openAccessibilitySettings() }
             case .empty, .notice:
-                hint("Esc", "Fermer"); Spacer()
+                hint("Esc", L("Fermer")); Spacer()
             }
         }
         .padding(.leading, 22).padding(.trailing, 14).frame(height: 56)
@@ -172,14 +172,14 @@ struct PanelView: View {
     func hint(_ key: String, _ label: String) -> some View {
         HStack(spacing: 6) {
             Keys(label: key, size: 18)
-            Text(label).font(.footnote).foregroundStyle(.secondary)
+            Text(label).font(.footnote).foregroundStyle(.secondary).lineLimit(1).fixedSize()
         }
     }
 
     func primary(_ label: String, _ key: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Text(label)
+                Text(label).lineLimit(1).truncationMode(.tail)      // un nom d’app long s’abrège, le pied reste sur une ligne
                 Keys(label: key, size: 18, tone: .action)
             }
         }

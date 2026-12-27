@@ -20,8 +20,11 @@ enum Pasteboard {
         pb.clearContents()
         pb.setString(s, forType: .string)
     }
-    /// Envoie Cmd+<touche> à l’app au premier plan (8 = C, 9 = V).
-    static func cmd(_ key: CGKeyCode) {
+    /// ⌘C et ⌘V dans l’app au premier plan. Les lettres n’ont pas la même place sur tous les claviers (Dvorak, Bépo).
+    @MainActor static func copy() { cmd(CGKeyCode(Layout.code(for: "c", fallback: 8, command: true))) }
+    @MainActor static func paste() { cmd(CGKeyCode(Layout.code(for: "v", fallback: 9, command: true))) }
+
+    private static func cmd(_ key: CGKeyCode) {
         let src = CGEventSource(stateID: .combinedSessionState)
         let down = CGEvent(keyboardEventSource: src, virtualKey: key, keyDown: true)
         let up = CGEvent(keyboardEventSource: src, virtualKey: key, keyDown: false)

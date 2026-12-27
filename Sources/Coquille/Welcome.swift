@@ -15,8 +15,8 @@ final class WelcomeModel: ObservableObject {
     @Published var trusted = AXIsProcessTrusted()
     @Published var trial: Trial = .waiting
     /// Phrase de l’essai, et sa correction (remplacée par la vraie réponse du moteur une fois l’essai fait).
-    static let sample = "je vous envoi le dossier demain, vous pouvez me confirmé la reception ?"
-    @Published var result = "Je vous envoie le dossier demain, vous pouvez me confirmer la réception ?"
+    static let sample = L("je vous envoi le dossier demain, vous pouvez me confirmé la reception ?")
+    @Published var result = L("Je vous envoie le dossier demain, vous pouvez me confirmer la réception ?")
     /// Écrans réellement montrés : on saute ce qui est déjà réglé sur ce Mac.
     @Published var showEngine = true
     @Published var showAccess = true
@@ -94,7 +94,7 @@ struct WelcomeView: View {
         VStack(spacing: 14) {
             Image(nsImage: Self.icon).resizable().frame(width: 128, height: 128).padding(.top, 60)
             Text("Coquille").font(.largeTitle.bold())
-            Text("Corrige les fautes du texte sélectionné, dans n’importe quelle app")
+            Text(L("Corrige les fautes du texte sélectionné, dans n’importe quelle app"))
                 .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .padding(.horizontal, 60)
         }
@@ -102,26 +102,26 @@ struct WelcomeView: View {
 
     /// Ce qui empêche d’avancer avec l’IA choisie, ou nil si tout est prêt.
     var engineNote: String? {
-        if m.engine == .local { return "Pas encore disponible dans cette version" }
+        if m.engine == .local { return L("Pas encore disponible dans cette version") }
         if m.engine == .key { return nil }
-        return m.cliFound ? nil : "Installe Claude Code, lance « claude » dans un terminal et connecte-toi avec ton abonnement"
+        return m.cliFound ? nil : L("Installe Claude Code, lance « claude » dans un terminal et connecte-toi avec ton abonnement")
     }
 
     var engine: some View {
         VStack(spacing: 0) {
-            header("Choisir l’IA qui relit", m.cliFound ? "Claude Code est installé sur ce Mac" : "Coquille n’en a trouvé aucune sur ce Mac")
+            header(L("Choisir l’IA qui relit"), m.cliFound ? L("Claude Code est installé sur ce Mac") : L("Coquille n’en a trouvé aucune sur ce Mac"))
             Form {
                 Section {
-                    Picker("IA", selection: $m.engine) {
-                        row("Abonnement Claude", "Demande Claude Code, installé et connecté").tag(WelcomeModel.Choice.subscription)
-                        row("Clé d’un fournisseur", "Claude, Gemini, Kimi… payée à l’usage, textes non conservés").tag(WelcomeModel.Choice.key)
-                        row("Modèle installé sur ce Mac", "Le texte ne quitte pas l’ordinateur").tag(WelcomeModel.Choice.local)
+                    Picker(L("IA"), selection: $m.engine) {
+                        row(L("Abonnement Claude"), L("Demande Claude Code, installé et connecté")).tag(WelcomeModel.Choice.subscription)
+                        row(L("Clé d’un fournisseur"), L("Claude, Gemini, Kimi… payée à l’usage")).tag(WelcomeModel.Choice.key)
+                        row(L("Modèle installé sur ce Mac"), L("Le texte ne quitte pas l’ordinateur")).tag(WelcomeModel.Choice.local)
                     }
                     .pickerStyle(.radioGroup).labelsHidden()
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
                         if let note = engineNote { Text(note).fixedSize(horizontal: false, vertical: true) }
-                        Label("Coquille ne garde aucun texte", systemImage: "lock")
+                        Label(L("Coquille ne garde aucun texte"), systemImage: "lock")
                     }
                     .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -140,12 +140,12 @@ struct WelcomeView: View {
 
     var key: some View {
         VStack(spacing: 0) {
-            header("Coller la clé", "Elle se crée sur le site du fournisseur, qui facture l’usage")
+            header(L("Coller la clé"), L("Elle se crée sur le site du fournisseur, qui facture l’usage"))
             Form {
                 Section {
                     KeyRows(verifyButton: false)
                 } footer: {
-                    Label("La clé reste dans le trousseau de ce Mac", systemImage: "lock").font(.footnote).foregroundStyle(.secondary)
+                    Label(L("La clé reste dans le trousseau de ce Mac"), systemImage: "lock").font(.footnote).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -155,17 +155,17 @@ struct WelcomeView: View {
 
     var access: some View {
         VStack(spacing: 0) {
-            header("Autoriser Coquille", "Pour copier la sélection et coller la correction, macOS demande ton accord")
+            header(L("Autoriser Coquille"), L("Pour copier la sélection et coller la correction, macOS demande ton accord"))
             Form {
                 Section {
                     LabeledContent {
-                        if m.trusted { Label("Autorisé", systemImage: "checkmark.circle.fill").foregroundStyle(.green) }
-                        else { Text("Non autorisé").foregroundStyle(.secondary) }
+                        if m.trusted { Label(L("Autorisé"), systemImage: "checkmark.circle.fill").foregroundStyle(.green) }
+                        else { Text(L("Non autorisé")).foregroundStyle(.secondary) }
                     } label: {
-                        Label { Text("Accessibilité") } icon: { Image(nsImage: Self.icon).resizable().frame(width: 20, height: 20) }
+                        Label { Text(L("Accessibilité")) } icon: { Image(nsImage: Self.icon).resizable().frame(width: 20, height: 20) }
                     }
                 } footer: {
-                    if !m.trusted { Text("Active Coquille dans la liste qui s’ouvre").font(.footnote).foregroundStyle(.secondary) }
+                    if !m.trusted { Text(L("Active Coquille dans la liste qui s’ouvre")).font(.footnote).foregroundStyle(.secondary) }
                 }
             }
             .formStyle(.grouped).scrollDisabled(true)
@@ -175,9 +175,9 @@ struct WelcomeView: View {
     var trial: some View {
         VStack(spacing: 0) {
             if m.trial == .waiting {
-                header("Essayer", "Le texte ci-dessous est sélectionné, appuie sur le raccourci")
+                header(L("Essayer"), L("Le texte ci-dessous est sélectionné, appuie sur le raccourci"))
             } else {
-                header("Corrigé", "Le même raccourci marche dans toutes tes apps")
+                header(L("Corrigé"), L("Le même raccourci marche dans toutes tes apps"))
             }
             GroupBox {
                 Group {
@@ -193,13 +193,13 @@ struct WelcomeView: View {
             }
             .padding(.horizontal, 20).padding(.top, 24)
             if m.trial == .done {
-                Text("Coquille reste dans la barre des menus, en haut de l’écran").font(.footnote).foregroundStyle(.secondary).padding(.top, 14)
+                Text(L("Coquille reste dans la barre des menus, en haut de l’écran")).font(.footnote).foregroundStyle(.secondary).padding(.top, 14)
             } else {
                 HStack(spacing: 8) {
                     Keys(label: Shortcuts.shared[.global].label, size: 28)
-                    Text("puis").foregroundStyle(.secondary)
+                    Text(L("puis")).foregroundStyle(.secondary)
                     Keys(label: "↩", size: 28)
-                    Text("pour insérer").foregroundStyle(.secondary)
+                    Text(L("pour insérer")).foregroundStyle(.secondary)
                 }
                 .padding(.top, 18)
             }
@@ -213,7 +213,7 @@ struct WelcomeView: View {
                 Circle().fill(st == m.step ? AnyShapeStyle(Brand.action) : AnyShapeStyle(.quaternary)).frame(width: 7, height: 7)
             }
         }
-        .accessibilityElement().accessibilityLabel("Étape \(index + 1) sur \(m.steps.count)")
+        .accessibilityElement().accessibilityLabel(L("Étape %ld sur %ld", index + 1, m.steps.count))
     }
 
     func primary(_ title: String, _ action: @escaping () -> Void) -> some View {
@@ -222,27 +222,27 @@ struct WelcomeView: View {
 
     var footer: some View {
         HStack {
-            if index > 0 { Button("Retour") { go(-1) }.controlSize(.large) }
+            if index > 0 { Button(L("Retour")) { go(-1) }.controlSize(.large) }
             Spacer()
             switch m.step {
-            case .hello: primary("Commencer") { go(1) }
+            case .hello: primary(L("Commencer")) { go(1) }
             case .engine:
-                if m.engine == .local { primary("Utiliser cette IA") {}.disabled(true) }
-                else if m.engine == .key { primary("Continuer") { EngineModel.shared.kind = .key; go(1) } }
-                else if m.cliFound { primary("Continuer") { EngineModel.shared.kind = .subscription; go(1) } }
-                else { primary("Installer Claude Code") { NSWorkspace.shared.open(URL(string: "https://claude.com/claude-code")!) } }
+                if m.engine == .local { primary(L("Utiliser cette IA")) {}.disabled(true) }
+                else if m.engine == .key { primary(L("Continuer")) { EngineModel.shared.kind = .key; go(1) } }
+                else if m.cliFound { primary(L("Continuer")) { EngineModel.shared.kind = .subscription; go(1) } }
+                else { primary(L("Installer Claude Code")) { NSWorkspace.shared.open(URL(string: "https://claude.com/claude-code")!) } }
             case .key:
-                if e.check == .ok { primary("Continuer") { go(1) } }
+                if e.check == .ok { primary(L("Continuer")) { go(1) } }
                 else {
-                    primary("Vérifier la clé") { Task { await e.verify() } }
+                    primary(L("Vérifier la clé")) { Task { await e.verify() } }
                         .disabled(e.key.trimmingCharacters(in: .whitespaces).isEmpty || e.check == .checking)
                 }
             case .access:
-                if m.trusted { primary("Continuer") { go(1) } }
-                else { primary("Ouvrir Réglages Système") { AppDelegate.shared.openAccessibilitySettings() } }
+                if m.trusted { primary(L("Continuer")) { go(1) } }
+                else { primary(L("Ouvrir Réglages Système")) { AppDelegate.shared.openAccessibilitySettings() } }
             case .trial:
-                if m.trial == .done { primary("Terminer", onDone) }
-                else { Button("Passer", action: onDone).controlSize(.large) }
+                if m.trial == .done { primary(L("Terminer"), onDone) }
+                else { Button(L("Passer"), action: onDone).controlSize(.large) }
             }
         }
     }

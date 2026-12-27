@@ -19,12 +19,15 @@ enum Keychain {
         cache[account] = v ?? ""
         return v
     }
-    static func set(_ value: String, _ account: String) {
-        guard enabled else { return }
+    /// Faux si le trousseau a refusé la clé.
+    static func set(_ value: String, _ account: String) -> Bool {
+        guard enabled else { return false }
         delete(account)
         let q: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: account,
                                   kSecAttrLabel: "Coquille, clé \(account)", kSecValueData: Data(value.utf8)]
-        if SecItemAdd(q as CFDictionary, nil) == errSecSuccess { cache[account] = value }
+        guard SecItemAdd(q as CFDictionary, nil) == errSecSuccess else { return false }
+        cache[account] = value
+        return true
     }
     static func delete(_ account: String) {
         guard enabled else { return }

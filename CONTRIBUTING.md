@@ -26,6 +26,12 @@ Pour un changement de fond, ouvre d'abord un ticket qui décrit le besoin.
 
 Ils suivent `docs/regles-ecriture.md`. En bref : tutoiement, pas de point final sur une phrase seule, un bouton est un verbe, un message d'erreur dit ce qui a échoué puis quoi faire.
 
+## Les langues
+
+La phrase française est la clé : `L("Copier")` dans le code, une ligne par phrase dans `Localization/<langue>.lproj/Localizable.strings`. Une phrase ajoutée ou modifiée demande sa ligne dans chaque langue, `swift test` dit laquelle manque.
+
+Pour ajouter une langue, copie `Localization/en.lproj` sous le code de la langue et traduis la partie droite. Garde les `%@` et `%ld` dans le même ordre, le tutoiement ou son équivalent, et les noms que macOS donne à ses réglages dans cette langue.
+
 ## Signaler un problème
 
 Indique la version de macOS, le moteur utilisé (abonnement ou fournisseur de la clé) et le message affiché. Ne colle pas ta clé ni un texte privé.

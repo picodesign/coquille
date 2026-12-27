@@ -14,24 +14,26 @@ enum Slot: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .global: return "Raccourci global"
-        case .insert: return "Insérer la correction"
-        case .copy: return "Copier"
-        case .mode: return "Changer de mode"
-        case .compare: return "Comparer avant et après"
-        case .regenerate: return "Refaire"
+        case .global: return L("Raccourci global")
+        case .insert: return L("Insérer la correction")
+        case .copy: return L("Copier")
+        case .mode: return L("Changer de mode")
+        case .compare: return L("Comparer avant et après")
+        case .regenerate: return L("Refaire")
         }
     }
     var fallback: Key {
         switch self {
-        case .global: return Key(code: 50, mods: controlKey, label: "⌃`")
-        case .insert: return Key(code: 9, label: "V")
-        case .copy: return Key(code: 8, label: "C")
+        case .global: return Key(code: 50, mods: controlKey, label: "⌃" + (Layout.character(50) ?? "`").uppercased())
+        case .insert: return letter("v", 9)
+        case .copy: return letter("c", 8)
         case .mode: return Key(code: 48, label: "⇥")
-        case .compare: return Key(code: 0, label: "A")
-        case .regenerate: return Key(code: 15, label: "R")
+        case .compare: return letter("a", 0)
+        case .regenerate: return letter("r", 15)
         }
     }
+    /// Une touche désignée par sa lettre, là où le clavier la place.
+    private func letter(_ l: String, _ qwerty: Int) -> Key { Key(code: Layout.code(for: l, fallback: qwerty), label: l.uppercased()) }
 }
 
 @MainActor
@@ -64,7 +66,7 @@ final class Shortcuts: ObservableObject {
 
 func keyName(_ e: NSEvent) -> String {
     let special: [UInt16: String] = [
-        36: "↩", 76: "↩", 48: "⇥", 49: "Espace", 51: "⌫", 53: "Esc",
+        36: "↩", 76: "↩", 48: "⇥", 49: L("Espace"), 51: "⌫", 53: "Esc",
         123: "←", 124: "→", 125: "↓", 126: "↑",
         122: "F1", 120: "F2", 99: "F3", 118: "F4", 96: "F5", 97: "F6",
         98: "F7", 100: "F8", 101: "F9", 109: "F10", 103: "F11", 111: "F12"]

@@ -48,7 +48,7 @@ enum Snapshot {
             cell("Erreur", panel(session(.failed("Claude Code n’a pas répondu. Vérifie ta connexion, puis réessaie."))))
             cell("Pas de sélection", panel(session(.empty)))
             cell("Autorisation manquante", panel(session(.needsAccess)))
-            cell("Autorisation accordée", panel(session(.notice("Sélectionne ton texte, puis rappelle Coquille"))))
+            cell("Autorisation accordée", panel(session(.notice(L("Sélectionne ton texte, puis rappelle Coquille")))))
         }
         for dark in [false, true] {
             let k = dark ? "sombre" : "clair"

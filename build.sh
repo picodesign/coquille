@@ -17,6 +17,9 @@ xcrun actool icon/Coquille.icon --compile "$APP/Contents/Resources" --app-icon C
 # Rubik, la police du logotype (licence OFL, texte de licence joint)
 cp fonts/Rubik.ttf fonts/OFL-Rubik.txt "$APP/Contents/Resources/"
 
+# Une table de textes par langue. Le français est la langue du code, son dossier dit seulement à macOS qu'il existe
+cp -R Localization/*.lproj "$APP/Contents/Resources/"
+
 swift build -c release
 cp "$(swift build -c release --show-bin-path)/Coquille" "$APP/Contents/MacOS/Coquille"
 
@@ -26,12 +29,13 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>Coquille</string>
   <key>CFBundleIdentifier</key><string>local.coquille</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleExecutable</key><string>Coquille</string>
   <key>CFBundleIconFile</key><string>Coquille</string>
   <key>CFBundleIconName</key><string>Coquille</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.1</string>
-  <key>CFBundleVersion</key><string>2</string>
+  <key>CFBundleShortVersionString</key><string>1.2</string>
+  <key>CFBundleVersion</key><string>3</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
 </dict></plist>
